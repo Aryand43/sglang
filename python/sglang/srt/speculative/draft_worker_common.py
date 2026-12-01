@@ -89,16 +89,12 @@ def build_draft_tp_worker(
     draft_backend = attention_backend_override or (
         resolve_draft_worker_attention_backend(algo_label=algo_label)
     )
-    from sglang.srt.layers.moe.utils import draft_model_build_scope
+    from sglang.srt.configs.model_execution import draft_model_scope
 
-    # The scope selects the draft's construction-time MoE choices while its
-    # layers are built and restores the target's on exit. The draft's
-    # shared-expert layout is resolved with its execution config and selected
-    # by its runner's model scope, so the scope does not carry it. It does not
-    # select the draft's own runner backend: these workers run the draft
-    # outside speculative_moe_backend_context, so a construction-only choice
-    # would build and execute under different backends.
-    with draft_model_build_scope():
+    # The draft's resolved choices while it is built. These workers' drafts
+    # keep the target's MoE runner and all-to-all backend, which their
+    # forwards run with too.
+    with draft_model_scope():
         draft_worker = draft_worker_cls(
             server_args=server_args,
             gpu_id=gpu_id,
