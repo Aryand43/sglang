@@ -1752,11 +1752,10 @@ class ModelRunner:
     def model_context(self):
         """Select the per-model values of this runner's current model.
 
-        The one place a runner binds them. Reads ``self.model`` when entered, so
-        a replaced model brings its own values, and restores the previous values
-        on exit, including on exceptions. Values resolved before the model was built
-        come from its role's installed entry; a runner whose role has none
-        binds none.
+        The one place a runner binds them. The values come from the entry
+        resolved for the runner's role before its model was built, read when
+        the scope is entered (a runner whose role has none binds none). It
+        restores the previous values on exit, including on exceptions.
         """
         entry = self._execution_config()
         values = {
